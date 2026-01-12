@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기술지도보고서 작성 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .main-content {
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .image-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .image-upload-box {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-upload-box:hover {
+            border-color: #764ba2;
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .image-upload-box img {
+            max-width: 100%;
+            max-height: 120px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+        }
+
+        .image-upload-box input[type="file"] {
+            display: none;
+        }
+
+        .signature-box {
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            background: white;
+            text-align: center;
+        }
+
+        .signature-canvas {
+            border: 2px dashed #ccc;
+            border-radius: 6px;
+            cursor: crosshair;
+            width: 100%;
+            max-width: 350px;
+            height: 120px;
+            display: block;
+            margin: 10px auto;
+            background: #fafafa;
+        }
+
+        .signature-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .checkbox-item input[type="checkbox"],
+        .checkbox-item input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .repeatable-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 2px solid #e0e0e0;
+            position: relative;
+        }
+
+        .repeatable-section .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+        }
+
+        .risk-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .risk-result {
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+        }
+
+        .risk-low { background: #28a745; }
+        .risk-medium { background: #ffc107; color: #333; }
+        .risk-high { background: #dc3545; }
+
+        .action-bar {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            border-top: 3px solid #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 16px;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .action-bar {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .risk-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status-message {
+            display: none;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ 기술지도보고서 작성 시스템</h1>
+            <p>Google Drive 연동 시스템</p>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+        <div id="loadingIndicator" class="loading">처리 중...</div>
+
+        <div class="main-content">
+            <!-- 관리번호 및 불러오기 섹션 -->
+            <div class="section">
+                <h2 class="section-title">📋 보고서 관리</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>관리번호</label>
+                        <input type="text" id="managementNumber" placeholder="예: 2025-001">
+                    </div>
+                    <div class="form-group">
+                        <label>현재횟수</label>
+                        <input type="number" id="currentCount" min="1" placeholder="예: 1">
+                    </div>
+                    <div class="form-group">
+                        <label>계약횟수</label>
+                        <input type="number" id="contractCount" min="1" placeholder="예: 5">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="loadReport()">📥 불러오기</button>
+                    <button class="btn btn-success" onclick="saveReport()">💾 저장하기</button>
+                    <button class="btn btn-secondary" onclick="newReport()">📝 새 보고서</button>
+                </div>
+            </div>
+
+            <!-- 표지 정보 -->
+            <div class="section">
+                <h2 class="section-title">📄 표지 정보</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>현장명</label>
+                        <input type="text" id="siteName" placeholder="공사 현장명">
+                    </div>
+                    <div class="form-group">
+                        <label>시공사</label>
+                        <input type="text" id="constructor" placeholder="시공사명">
+                    </div>
+                    <div class="form-group">
+                        <label>관할청</label>
+                        <input type="text" id="jurisdiction" placeholder="관할 관청">
+                    </div>
+                    <div class="form-group">
+                        <label>기술지도실시일</label>
+                        <input type="date" id="inspectionDate">
+                    </div>
+                    <div class="form-group">
+                        <label>발주자</label>
+                        <input type="text" id="client" placeholder="발주자명">
+                    </div>
+                    <div class="form-group">
+                        <label>지도기관명</label>
+                        <input type="text" id="institutionName" placeholder="지도기관명">
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px; color: #555;">📸 현장 사진</h3>
+                <div class="image-upload-grid">
+                    <div class="image-upload-box" onclick="document.getElementById('frontPhoto').click()">
+                        <img id="frontPhotoPreview" src="" style="display: none;">
+                        <div id="frontPhotoPlaceholder">📷<br>전경사진<br><small>40×50mm</small></div>
+                        <input type="file" id="frontPhoto" accept="image/*" onchange="handleImageUpload(this, 'frontPhotoPreview', 'frontPhotoPlaceholder', 'photo')">
+                    </div>
+                    <div class="image-upload-box" onclick="document.getElementById('inspectionPhoto1').click()">
+                        <img id="inspectionPhoto1Preview" src="" style="display: none;">
+                        <div id="inspectionPhoto1Placeholder">📷<br>점검사진 1<br><small>40×50mm</small></div>
+                        <input type="file" id="inspectionPhoto1" accept="image/*" onchange="handleImageUpload(this, 'inspectionPhoto1Preview', 'inspectionPhoto1Placeholder', 'photo')">
+                    </div>
+                    <div class="image-upload-box" onclick="document.getElementById('inspectionPhoto2').click()">
+                        <img id="inspectionPhoto2Preview" src="" style="display: none;">
+                        <div id="inspectionPhoto2Placeholder">📷<br>점검사진 2<br><small>40×50mm</small></div>
+                        <input type="file" id="inspectionPhoto2" accept="image/*" onchange="handleImageUpload(this, 'inspectionPhoto2Preview', 'inspectionPhoto2Placeholder', 'photo')">
+                    </div>
+                    <div class="image-upload-box" onclick="document.getElementById('inspectionPhoto3').click()">
+                        <img id="inspectionPhoto3Preview" src="" style="display: none;">
+                        <div id="inspectionPhoto3Placeholder">📷<br>점검사진 3<br><small>40×50mm</small></div>
+                        <input type="file" id="inspectionPhoto3" accept="image/*" onchange="handleImageUpload(this, 'inspectionPhoto3Preview', 'inspectionPhoto3Placeholder', 'photo')">
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px; color: #555;">✍️ 서명</h3>
+                <div class="form-grid">
+                    <div class="signature-box">
+                        <label><strong>담당요원</strong></label>
+                        <input type="text" id="staffName" placeholder="담당요원 이름" style="width: 90%; margin: 8px 0; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <canvas id="staffSignature" class="signature-canvas" width="350" height="120"></canvas>
+                        <div class="signature-buttons">
+                            <button class="btn btn-secondary" onclick="clearSignature('staffSignature')">지우기</button>
+                        </div>
+                    </div>
+                    <div class="signature-box">
+                        <label><strong>현장 책임자</strong></label>
+                        <input type="text" id="managerName" placeholder="책임자 이름" style="width: 90%; margin: 8px 0; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <canvas id="managerSignature" class="signature-canvas" width="350" height="120"></canvas>
+                        <div class="signature-buttons">
+                            <button class="btn btn-secondary" onclick="clearSignature('managerSignature')">지우기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. 기술지도 대상 사업장 -->
+            <div class="section">
+                <h2 class="section-title">1️⃣ 기술지도 대상 사업장</h2>
+                <h3 style="margin-bottom: 10px; color: #555;">현장 정보</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>사업장관리번호</label>
+                        <input type="text" id="siteManagementNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>사업개시번호</label>
+                        <input type="text" id="projectStartNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>착공일</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="form-group">
+                        <label>준공일</label>
+                        <input type="date" id="completionDate">
+                    </div>
+                    <div class="form-group">
+                        <label>공사금액</label>
+                        <input type="text" id="constructionAmount" placeholder="원">
+                    </div>
+                    <div class="form-group">
+                        <label>책임자 연락처</label>
+                        <input type="tel" id="managerContact">
+                    </div>
+                    <div class="form-group">
+                        <label>책임자 이메일</label>
+                        <input type="email" id="managerEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>현장주소</label>
+                        <input type="text" id="siteAddress">
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px; color: #555;">본사 정보</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>시공사 회사명</label>
+                        <input type="text" id="companyName">
+                    </div>
+                    <div class="form-group">
+                        <label>법인등록번호</label>
+                        <input type="text" id="corporateNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>사업자등록번호</label>
+                        <input type="text" id="businessNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>공사업 면허번호</label>
+                        <input type="text" id="licenseNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>시공사 연락처</label>
+                        <input type="tel" id="companyContact">
+                    </div>
+                    <div class="form-group">
+                        <label>시공사 주소</label>
+                        <input type="text" id="companyAddress">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 기술지도 개요 -->
+            <div class="section">
+                <h2 class="section-title">2️⃣ 기술지도 개요</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>기술지도계약번호</label>
+                        <input type="text" id="contractNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>공정률 (%)</label>
+                        <input type="number" id="progressRate" min="0" max="100" placeholder="%">
+                    </div>
+                    <div class="form-group">
+                        <label>담당요원 연락처</label>
+                        <input type="tel" id="staffContact">
+                    </div>
+                    <div class="form-group">
+                        <label>담당요원 이메일</label>
+                        <input type="email" id="staffEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>산업재해여부</label>
+                        <select id="accidentStatus">
+                            <option value="없음">없음</option>
+                            <option value="있음">있음</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>산업안전보건관리비</label>
+                        <input type="text" id="safetyManagementCost" placeholder="원">
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px; color: #555;">2-1. 사업장 핵심 유해·위험요인</h3>
+                <div class="form-group">
+                    <label>건설현장 규모/특성분석</label>
+                    <textarea id="siteAnalysis"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>사용중인 건설기계·장비</label>
+                    <textarea id="constructionEquipment"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>보유중인 위험기계·기구</label>
+                    <textarea id="dangerousEquipment"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>방문당일 작업공정</label>
+                    <textarea id="visitDayProcess"></textarea>
+                </div>
+            </div>
+
+            <!-- 4. 현재 공정 내 현존하는 위험성 제거 -->
+            <div class="section">
+                <h2 class="section-title">4️⃣ 현재 공정 내 위험성 제거</h2>
+                <div id="currentRiskContainer"></div>
+                <button class="add-btn" onclick="addCurrentRisk()">+ 위험요인 추가</button>
+            </div>
+
+            <!-- 4-1. 위험성 평가 -->
+            <div class="section">
+                <h2 class="section-title">4️⃣-1️⃣ 위험성 평가</h2>
+                <div id="riskAssessmentContainer"></div>
+                <button class="add-btn" onclick="addRiskAssessment()">+ 위험성 평가 추가</button>
+            </div>
+
+            <!-- 4-2. 측정장비를 활용한 점검결과 -->
+            <div class="section">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                    <input type="checkbox" id="includeMeasurement" style="width: 20px; height: 20px; cursor: pointer;">
+                    <h2 class="section-title" style="margin: 0;">4️⃣-2️⃣ 측정장비를 활용한 점검결과 (보고서 포함)</h2>
+                </div>
+                <div id="measurementContainer"></div>
+                <button class="add-btn" onclick="addMeasurement()">+ 측정항목 추가</button>
+            </div>
+
+            <!-- 5. 향후 진행공정 -->
+            <div class="section">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                    <input type="checkbox" id="includeFutureRisk" style="width: 20px; height: 20px; cursor: pointer;">
+                    <h2 class="section-title" style="margin: 0;">5️⃣ 향후 진행공정에 대한 유해·위험요인 파악 및 대책 (보고서 포함)</h2>
+                </div>
+                <div class="form-group">
+                    <label>예정공정 입력</label>
+                    <input type="text" id="scheduledProcess" placeholder="예: 콘크리트 타설, 철골 조립" onchange="loadRelatedRisks()">
+                </div>
+                <div id="futureRiskContainer"></div>
+                <button class="add-btn" onclick="addFutureRiskManually()">+ 수동으로 추가</button>
+            </div>
+
+            <!-- 6. 사업장 지원사항 -->
+            <div class="section">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                    <input type="checkbox" id="includeSupport" style="width: 20px; height: 20px; cursor: pointer;">
+                    <h2 class="section-title" style="margin: 0;">6️⃣ 사업장 지원사항 (보고서 포함)</h2>
+                </div>
+                <div class="form-group">
+                    <label>🔍 지원자료 검색</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="supportSearchKeyword" placeholder="키워드 입력 (예: 추락, 낙하, 전기)" style="flex: 1;">
+                        <button class="btn btn-primary" onclick="searchSupportMaterials()">검색</button>
+                    </div>
+                </div>
+                <div id="supportSearchResults" style="display: none; margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;"></div>
+                <div id="supportContainer"></div>
+                <button class="add-btn" onclick="addSupport()">+ 직접 추가</button>
+            </div>
+
+            <!-- 6-1. 사업장 지원사항 (HTML 입력) -->
+            <div class="section">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                    <input type="checkbox" id="includeSupportHtml" style="width: 20px; height: 20px; cursor: pointer;">
+                    <h2 class="section-title" style="margin: 0;">6️⃣-1️⃣ 사업장 지원사항 - HTML 입력 (보고서 포함)</h2>
+                </div>
+                <div class="form-group">
+                    <label>HTML 코드 입력</label>
+                    <textarea id="supportHtmlCode" placeholder="HTML 코드를 입력하세요" rows="5"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button class="btn btn-primary" onclick="previewHtml()">미리보기</button>
+                    <button class="btn btn-secondary" onclick="clearHtmlPreview()">초기화</button>
+                </div>
+                <div id="htmlPreviewContainer" style="display: none; padding: 20px; background: white; border: 2px solid #667eea; border-radius: 8px; margin-top: 15px;"></div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>자료조사 체크리스트</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="research1" value="법규 검토">
+                            <label>법규 검토</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="research2" value="유사사례 조사">
+                            <label>유사사례 조사</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="research3" value="안전보건자료 제공">
+                            <label>안전보건자료 제공</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="research4" value="기술자료 제공">
+                            <label>기술자료 제공</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="research5" value="교육자료 제공">
+                            <label>교육자료 제공</label>
+                        </div>
+                    </div>
+                </div>
+                <div id="researchResultContainer" style="margin-top: 15px; padding: 15px; background: #e8f5e9; border-radius: 8px; display: none;">
+                    <strong>선택된 자료조사 항목:</strong>
+                    <ul id="researchResultList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 액션바 -->
+        <div class="action-bar">
+            <button class="btn btn-success" onclick="saveReport()">💾 저장하기</button>
+            <button class="btn btn-primary" onclick="generatePDF()">📄 PDF 생성</button>
+            <button class="btn btn-danger" onclick="resetForm()">🔄 초기화</button>
+        </div>
+    </div>
+
+    <script>
+        // Google Apps Script 웹 앱 URL (배포 후 여기에 입력)
+        const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+
+        // 서명 캔버스 초기화
+        let signatureCanvases = {};
+
+        function initSignatureCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            signatureCanvases[canvasId] = { canvas, ctx, isDrawing: false };
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                startDrawing({clientX: touch.clientX, clientY: touch.clientY});
+            });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                draw({clientX: touch.clientX, clientY: touch.clientY});
+            });
+            canvas.addEventListener('touchend', stopDrawing);
+
+            function startDrawing(e) {
+                signatureCanvases[canvasId].isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                ctx.beginPath();
+                ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            }
+
+            function draw(e) {
+                if (!signatureCanvases[canvasId].isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            function stopDrawing() {
+                signatureCanvases[canvasId].isDrawing = false;
+            }
+        }
+
+        function clearSignature(canvasId) {
+            const canvasData = signatureCanvases[canvasId];
+            if (canvasData) {
+                canvasData.ctx.clearRect(0, 0, canvasData.canvas.width, canvasData.canvas.height);
+            }
+        }
+
+        // 이미지 업로드 처리 - 규격별 리사이징 및 압축
+        async function handleImageUpload(input, previewId, placeholderId, imageType = 'photo') {
+            const file = input.files[0];
+            if (!file) return;
+            
+            // 파일 타입 확인
+            if (!file.type.match('image.*')) {
+                showStatus('이미지 파일만 업로드 가능합니다.', 'danger');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                // 이미지 타입별 규격 설정 (mm를 픽셀로 변환, 300 DPI 기준)
+                const specs = {
+                    'signature': { width: 354, height: 177 },      // 30mm x 15mm (300 DPI)
+                    'photo': { width: 472, height: 591 },          // 40mm x 50mm (300 DPI)
+                    'support': { width: 2055, height: 2835 }       // 174mm x 240mm (300 DPI)
+                };
+                
+                const spec = specs[imageType] || specs['photo'];
+                
+                // 이미지 리사이징 및 압축
+                const compressedImage = await resizeAndCompressImage(file, spec.width, spec.height);
+                
+                // 미리보기 표시
+                const preview = document.getElementById(previewId);
+                const placeholder = document.getElementById(placeholderId);
+                preview.src = compressedImage;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+                
+                showLoading(false);
+            } catch (error) {
+                console.error('이미지 처리 오류:', error);
+                showStatus('이미지 처리에 실패했습니다.', 'danger');
+                showLoading(false);
+            }
+        }
+        
+        // 이미지 리사이징 및 압축
+        function resizeAndCompressImage(file, targetWidth, targetHeight) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onerror = () => reject(new Error('파일 읽기 실패'));
+                
+                reader.onload = (e) => {
+                    const img = new Image();
+                    
+                    img.onerror = () => reject(new Error('이미지 로드 실패'));
+                    
+                    img.onload = () => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            
+                            // 원본 비율 유지하면서 타겟 크기에 맞추기
+                            let width = img.width;
+                            let height = img.height;
+                            
+                            // 비율 계산
+                            const aspectRatio = width / height;
+                            const targetRatio = targetWidth / targetHeight;
+                            
+                            if (aspectRatio > targetRatio) {
+                                // 가로가 더 긴 경우
+                                width = targetWidth;
+                                height = targetWidth / aspectRatio;
+                            } else {
+                                // 세로가 더 긴 경우
+                                height = targetHeight;
+                                width = targetHeight * aspectRatio;
+                            }
+                            
+                            // 캔버스 크기 설정
+                            canvas.width = width;
+                            canvas.height = height;
+                            
+                            // 이미지 그리기 (고품질)
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(img, 0, 0, width, height);
+                            
+                            // JPEG 압축 (품질 85% - 해상도 저하 최소화)
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                            
+                            // 압축 결과 로그
+                            const originalSize = file.size;
+                            const compressedSize = Math.round((compressedDataUrl.length - 22) * 3 / 4); // Base64 크기 추정
+                            const reduction = Math.round((1 - compressedSize / originalSize) * 100);
+                            console.log(`이미지 압축: ${(originalSize / 1024).toFixed(1)}KB → ${(compressedSize / 1024).toFixed(1)}KB (${reduction}% 감소)`);
+                            
+                            resolve(compressedDataUrl);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    
+                    img.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 현재 위험요인 추가
+        let currentRiskCount = 0;
+        function addCurrentRisk() {
+            currentRiskCount++;
+            const container = document.getElementById('currentRiskContainer');
+            const div = document.createElement('div');
+            div.className = 'repeatable-section';
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                <h4 style="margin-bottom: 15px; color: #667eea;">위험요인 #${currentRiskCount}</h4>
+                
+                <div class="form-group">
+                    <label>📷 작업상황 사진 (40×50mm)</label>
+                    <div class="image-upload-box" onclick="document.getElementById('currentRiskPhoto_${currentRiskCount}').click()">
+                        <img id="currentRiskPhotoPreview_${currentRiskCount}" src="" style="display: none;">
+                        <div id="currentRiskPhotoPlaceholder_${currentRiskCount}">📷 클릭하여 사진 선택<br><small>40×50mm</small></div>
+                        <input type="file" id="currentRiskPhoto_${currentRiskCount}" accept="image/*" onchange="handleImageUpload(this, 'currentRiskPhotoPreview_${currentRiskCount}', 'currentRiskPhotoPlaceholder_${currentRiskCount}', 'photo')">
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>위치</label>
+                        <input type="text" name="currentRiskLocation_${currentRiskCount}" placeholder="예: 3층 작업장">
+                    </div>
+                    <div class="form-group">
+                        <label>공정</label>
+                        <input type="text" name="currentRiskProcess_${currentRiskCount}" placeholder="예: 철근작업">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>유해·위험요인</label>
+                    <textarea name="currentRiskFactor_${currentRiskCount}" placeholder="유해·위험요인을 입력하세요"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>관리대책</label>
+                    <textarea name="currentRiskMeasure_${currentRiskCount}" placeholder="관리대책을 입력하세요"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>비고</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" name="currentRiskNote_${currentRiskCount}" value="이행">
+                            <label>이행</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="currentRiskNote_${currentRiskCount}" value="부분이행">
+                            <label>부분이행</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="currentRiskNote_${currentRiskCount}" value="미이행">
+                            <label>미이행</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="currentRiskNote_${currentRiskCount}" value="현장조치">
+                            <label>현장조치</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="currentRiskNote_${currentRiskCount}" value="안전수칙">
+                            <label>안전수칙</label>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // 위험성 평가 추가
+        let riskAssessmentCount = 0;
+        function addRiskAssessment() {
+            riskAssessmentCount++;
+            const container = document.getElementById('riskAssessmentContainer');
+            const div = document.createElement('div');
+            div.className = 'repeatable-section';
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                <h4 style="margin-bottom: 15px; color: #667eea;">위험성 평가 #${riskAssessmentCount}</h4>
+                
+                <div class="form-group">
+                    <label>📷 작업상황 사진 (40×50mm)</label>
+                    <div class="image-upload-box" onclick="document.getElementById('riskAssessmentPhoto_${riskAssessmentCount}').click()">
+                        <img id="riskAssessmentPhotoPreview_${riskAssessmentCount}" src="" style="display: none;">
+                        <div id="riskAssessmentPhotoPlaceholder_${riskAssessmentCount}">📷 클릭하여 사진 선택<br><small>40×50mm</small></div>
+                        <input type="file" id="riskAssessmentPhoto_${riskAssessmentCount}" accept="image/*" onchange="handleImageUpload(this, 'riskAssessmentPhotoPreview_${riskAssessmentCount}', 'riskAssessmentPhotoPlaceholder_${riskAssessmentCount}', 'photo')">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>유해·위험요인</label>
+                    <textarea name="riskFactor_${riskAssessmentCount}" placeholder="유해·위험요인을 입력하세요"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>관리대책</label>
+                    <textarea name="riskMeasure_${riskAssessmentCount}" placeholder="관리대책을 입력하세요"></textarea>
+                </div>
+                <div class="risk-input-group">
+                    <div class="form-group">
+                        <label>빈도 (1-4)</label>
+                        <input type="number" name="riskFrequency_${riskAssessmentCount}" min="1" max="4" placeholder="1-4" oninput="calculateRisk(${riskAssessmentCount})">
+                    </div>
+                    <div class="form-group">
+                        <label>강도 (1-4)</label>
+                        <input type="number" name="riskIntensity_${riskAssessmentCount}" min="1" max="4" placeholder="1-4" oninput="calculateRisk(${riskAssessmentCount})">
+                    </div>
+                    <div class="form-group">
+                        <label>위험도</label>
+                        <div class="risk-result" id="riskResult_${riskAssessmentCount}" style="background: #e9ecef; color: #333;">-</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>비고</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" name="riskAssessmentNote_${riskAssessmentCount}" value="이행">
+                            <label>이행</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="riskAssessmentNote_${riskAssessmentCount}" value="부분이행">
+                            <label>부분이행</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="riskAssessmentNote_${riskAssessmentCount}" value="미이행">
+                            <label>미이행</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="riskAssessmentNote_${riskAssessmentCount}" value="현장조치">
+                            <label>현장조치</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="riskAssessmentNote_${riskAssessmentCount}" value="안전수칙">
+                            <label>안전수칙</label>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // 위험도 계산
+        function calculateRisk(index) {
+            const frequency = parseInt(document.querySelector(`input[name="riskFrequency_${index}"]`).value) || 0;
+            const intensity = parseInt(document.querySelector(`input[name="riskIntensity_${index}"]`).value) || 0;
+            const risk = frequency * intensity;
+            
+            const resultDiv = document.getElementById(`riskResult_${index}`);
+            resultDiv.textContent = risk || '-';
+            
+            if (risk >= 8) {
+                resultDiv.className = 'risk-result risk-high';
+            } else if (risk >= 4) {
+                resultDiv.className = 'risk-result risk-medium';
+            } else if (risk >= 1) {
+                resultDiv.className = 'risk-result risk-low';
+            } else {
+                resultDiv.className = 'risk-result';
+                resultDiv.style.background = '#e9ecef';
+                resultDiv.style.color = '#333';
+            }
+        }
+
+        // 지원사항 추가
+        let supportCount = 0;
+        function addSupport() {
+            supportCount++;
+            const container = document.getElementById('supportContainer');
+            const div = document.createElement('div');
+            div.className = 'repeatable-section';
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                <h4 style="margin-bottom: 15px; color: #667eea;">지원사항 #${supportCount}</h4>
+                
+                <div class="form-group">
+                    <label>지원 내용 설명</label>
+                    <textarea name="supportDescription_${supportCount}" placeholder="지원 내용을 입력하세요" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>📷 지원 자료 이미지 (174×240mm - A4 크기)</label>
+                    <div class="image-upload-box" onclick="document.getElementById('supportImage_${supportCount}').click()" style="min-height: 300px;">
+                        <img id="supportImagePreview_${supportCount}" src="" style="display: none; max-height: 400px;">
+                        <div id="supportImagePlaceholder_${supportCount}">📷 클릭하여 이미지 선택<br><small>174×240mm (A4)</small><br><small>포스터, 안내문, 교육자료 등</small></div>
+                        <input type="file" id="supportImage_${supportCount}" accept="image/*" onchange="handleImageUpload(this, 'supportImagePreview_${supportCount}', 'supportImagePlaceholder_${supportCount}', 'support')">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>관련 HTML/추가 정보 (선택)</label>
+                    <textarea name="supportHtml_${supportCount}" placeholder="HTML 코드 또는 추가 정보를 입력하세요 (선택사항)" rows="3"></textarea>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // 측정항목 데이터베이스
+        const measurementDatabase = {
+            '소음': { legalStandard: '90dB(A) 이하 (8시간 노출 기준)', unit: 'dB(A)' },
+            '분진': { legalStandard: '호흡성분진 5mg/m³ 이하', unit: 'mg/m³' },
+            '조도': { legalStandard: '정밀작업 750lux 이상, 일반작업 150lux 이상', unit: 'lux' },
+            '온도': { legalStandard: '18~28°C (사무실 기준)', unit: '°C' },
+            '습도': { legalStandard: '40~70% (쾌적 범위)', unit: '%' },
+            'CO₂': { legalStandard: '1000ppm 이하', unit: 'ppm' },
+            'CO': { legalStandard: '30ppm 이하 (8시간 노출 기준)', unit: 'ppm' },
+            '산소농도': { legalStandard: '18% 이상 (밀폐공간)', unit: '%' },
+            '유기화합물': { legalStandard: '물질별 노출기준 준수', unit: 'ppm' },
+            '중금속': { legalStandard: '물질별 노출기준 준수', unit: 'mg/m³' }
+        };
+
+        // 측정항목 추가
+        let measurementCount = 0;
+        function addMeasurement() {
+            measurementCount++;
+            const container = document.getElementById('measurementContainer');
+            const div = document.createElement('div');
+            div.className = 'repeatable-section';
+            
+            const measurementOptions = Object.keys(measurementDatabase).map(item => 
+                `<option value="${item}">${item}</option>`
+            ).join('');
+            
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                <h4 style="margin-bottom: 15px; color: #667eea;">측정항목 #${measurementCount}</h4>
+                
+                <div class="form-group">
+                    <label>📷 측정 사진 (40×50mm)</label>
+                    <div class="image-upload-box" onclick="document.getElementById('measurementPhoto_${measurementCount}').click()">
+                        <img id="measurementPhotoPreview_${measurementCount}" src="" style="display: none;">
+                        <div id="measurementPhotoPlaceholder_${measurementCount}">📷 클릭하여 사진 선택<br><small>40×50mm</small></div>
+                        <input type="file" id="measurementPhoto_${measurementCount}" accept="image/*" onchange="handleImageUpload(this, 'measurementPhotoPreview_${measurementCount}', 'measurementPhotoPlaceholder_${measurementCount}', 'photo')">
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>측정항목 선택</label>
+                        <select name="measurementItem_${measurementCount}" onchange="updateMeasurementStandard(${measurementCount})">
+                            <option value="">선택하세요</option>
+                            ${measurementOptions}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>측정결과</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="number" name="measurementResult_${measurementCount}" step="0.01" placeholder="수치" style="flex: 1;">
+                            <input type="text" name="measurementUnit_${measurementCount}" placeholder="단위" style="width: 80px;" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>법적기준</label>
+                    <input type="text" name="measurementStandard_${measurementCount}" readonly style="background: #f0f0f0;">
+                </div>
+                
+                <div class="form-group">
+                    <label>지도사항</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="text" id="guidanceSearch_${measurementCount}" placeholder="키워드 검색 (예: 소음, 방진마스크)" style="flex: 1;">
+                        <button class="btn btn-secondary" onclick="searchGuidance(${measurementCount})">검색</button>
+                    </div>
+                    <textarea name="measurementGuidance_${measurementCount}" placeholder="지도사항을 직접 입력하거나 검색 후 선택" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>비고</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="measurementNote_${measurementCount}" value="적합">
+                            <label>적합</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="measurementNote_${measurementCount}" value="부적합">
+                            <label>부적합</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="measurementNote_${measurementCount}" value="개선필요">
+                            <label>개선필요</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="measurementNote_${measurementCount}" value="모니터링">
+                            <label>모니터링</label>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // 측정항목 선택 시 법적기준 및 단위 자동 입력
+        function updateMeasurementStandard(index) {
+            const selectEl = document.querySelector(`select[name="measurementItem_${index}"]`);
+            const selectedItem = selectEl.value;
+            
+            if (selectedItem && measurementDatabase[selectedItem]) {
+                const data = measurementDatabase[selectedItem];
+                document.querySelector(`input[name="measurementStandard_${index}"]`).value = data.legalStandard;
+                document.querySelector(`input[name="measurementUnit_${index}"]`).value = data.unit;
+            }
+        }
+
+        // 지도사항 검색 데이터베이스
+        const guidanceDatabase = {
+            '소음': [
+                '청력보호구(귀마개, 귀덮개) 착용 의무화',
+                '소음 발생 장비 정기 점검 및 유지보수',
+                '소음 저감 장치 설치',
+                '작업 시간 단축 및 교대 근무 실시'
+            ],
+            '분진': [
+                '방진마스크(특급, 1급) 착용',
+                '국소배기장치 설치 및 가동',
+                '작업장 물청소 실시',
+                '분진 발생 억제제 사용'
+            ],
+            '조도': [
+                '작업장 조명 추가 설치',
+                '조명기구 청소 및 교체',
+                '자연채광 활용 방안 검토',
+                '국부조명 설치'
+            ],
+            '온도': [
+                '냉난방 설비 보완',
+                '휴게시간 연장 및 휴게시설 제공',
+                '통풍 개선',
+                '작업복 개선'
+            ],
+            '습도': [
+                '가습기 또는 제습기 설치',
+                '환기 개선',
+                '온습도 관리 시스템 구축'
+            ],
+            'CO₂': [
+                '환기 장치 가동',
+                '신선한 외기 도입',
+                '실내 공기질 관리',
+                '작업 인원 조정'
+            ],
+            'CO': [
+                '배기가스 배출 시스템 점검',
+                '환기 강화',
+                '일산화탄소 경보기 설치',
+                '작업자 대피 훈련'
+            ],
+            '산소농도': [
+                '강제 환기 실시',
+                '산소농도 측정기 설치',
+                '밀폐공간 작업 허가제 시행',
+                '공기호흡기 비치'
+            ]
+        };
+
+        // 지도사항 검색
+        function searchGuidance(index) {
+            const searchInput = document.getElementById(`guidanceSearch_${index}`);
+            const keyword = searchInput.value.trim();
+            const textareaEl = document.querySelector(`textarea[name="measurementGuidance_${index}"]`);
+            
+            if (!keyword) {
+                showStatus('검색 키워드를 입력하세요.', 'danger');
+                return;
+            }
+            
+            // 데이터베이스에서 검색
+            let results = [];
+            for (const [key, values] of Object.entries(guidanceDatabase)) {
+                if (key.includes(keyword) || keyword.includes(key)) {
+                    results = results.concat(values);
+                }
+            }
+            
+            if (results.length === 0) {
+                showStatus('검색 결과가 없습니다.', 'info');
+                return;
+            }
+            
+            // 결과를 선택 가능한 목록으로 표시
+            const resultHtml = results.map((item, idx) => 
+                `<div style="padding: 10px; background: white; margin: 5px 0; border-radius: 5px; cursor: pointer; border: 1px solid #ddd;" 
+                      onclick="selectGuidance(${index}, '${item.replace(/'/g, "\\'")}')">
+                    ${idx + 1}. ${item}
+                </div>`
+            ).join('');
+            
+            // 검색 결과를 textarea 위에 표시
+            const existingResults = document.getElementById(`guidanceResults_${index}`);
+            if (existingResults) {
+                existingResults.remove();
+            }
+            
+            const resultsDiv = document.createElement('div');
+            resultsDiv.id = `guidanceResults_${index}`;
+            resultsDiv.style.cssText = 'margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 8px; max-height: 200px; overflow-y: auto;';
+            resultsDiv.innerHTML = `<strong>검색 결과 (클릭하여 선택):</strong>${resultHtml}`;
+            
+            textareaEl.parentElement.insertBefore(resultsDiv, textareaEl);
+        }
+
+        // 지도사항 선택
+        function selectGuidance(index, text) {
+            const textareaEl = document.querySelector(`textarea[name="measurementGuidance_${index}"]`);
+            const currentValue = textareaEl.value.trim();
+            
+            if (currentValue) {
+                textareaEl.value = currentValue + '\n' + text;
+            } else {
+                textareaEl.value = text;
+            }
+            
+            // 검색 결과 숨기기
+            const resultsDiv = document.getElementById(`guidanceResults_${index}`);
+            if (resultsDiv) {
+                resultsDiv.remove();
+            }
+            
+            showStatus('지도사항이 추가되었습니다.', 'success');
+        }
+
+        // 향후 진행공정 위험요인 데이터베이스
+        const futureProcessDatabase = {
+            '콘크리트 타설': [
+                { risk: '거푸집 붕괴', prevention: '동바리 설치 기준 준수 및 점검' },
+                { risk: '추락', prevention: '작업발판 설치 및 안전난간 설치' },
+                { risk: '협착', prevention: '펌프카 작업 시 유도자 배치' }
+            ],
+            '철골 조립': [
+                { risk: '추락', prevention: '안전대 착용 및 이동식 비계 사용' },
+                { risk: '낙하', prevention: '낙하물 방지망 설치' },
+                { risk: '협착': prevention: '크레인 작업 시 유도자 배치 및 접근 금지' }
+            ],
+            '철근 작업': [
+                { risk: '추락', prevention: '개구부 안전난간 설치' },
+                { risk: '찔림/베임', prevention: '보호구 착용 및 철근 덮개 설치' },
+                { risk: '낙하물', prevention: '작업 구역 통제' }
+            ],
+            '비계 조립': [
+                { risk: '추락', prevention: '안전대 부착설비 설치 및 안전대 착용' },
+                { risk: '비계 붕괴', prevention: '조립 기준 준수 및 점검' },
+                { risk: '낙하물', prevention: '수직보호망 설치' }
+            ],
+            '굴착 작업': [
+                { risk: '매몰', prevention: '흙막이 지보공 설치 및 점검' },
+                { risk: '지하매설물 파손', prevention: '사전 탐사 및 입회 확인' },
+                { risk: '추락', prevention: '개구부 방호 조치' }
+            ],
+            '용접 작업': [
+                { risk: '화재', prevention: '소화기 비치 및 화기작업 허가' },
+                { risk: '감전', prevention: '자동전격방지기 설치' },
+                { risk: '유해광선', prevention: '보안면 착용 및 차광막 설치' }
+            ],
+            '도장 작업': [
+                { risk: '유기용제 중독', prevention: '국소배기장치 가동 및 보호구 착용' },
+                { risk: '화재', prevention: '화기 엄금 및 환기' },
+                { risk: '추락', prevention: '이동식 비계 사용' }
+            ],
+            '해체 작업': [
+                { risk: '붕괴', prevention: '해체 계획서 작성 및 순서 준수' },
+                { risk: '낙하물', prevention: '슈트 설치 및 투하 금지' },
+                { risk: '분진', prevention: '살수 및 방진마스크 착용' }
+            ]
+        };
+
+        // 예정공정 입력 시 관련 위험요인 자동 로드
+        function loadRelatedRisks() {
+            const processInput = document.getElementById('scheduledProcess');
+            const process = processInput.value.trim();
+            
+            if (!process) return;
+            
+            const container = document.getElementById('futureRiskContainer');
+            container.innerHTML = ''; // 기존 내용 초기화
+            
+            // 데이터베이스에서 검색
+            let foundRisks = [];
+            for (const [key, risks] of Object.entries(futureProcessDatabase)) {
+                if (process.includes(key) || key.includes(process)) {
+                    foundRisks = risks;
+                    break;
+                }
+            }
+            
+            if (foundRisks.length === 0) {
+                showStatus('해당 공정에 대한 데이터가 없습니다. 수동으로 추가해주세요.', 'info');
+                return;
+            }
+            
+            // 찾은 위험요인 표시
+            foundRisks.forEach((item, index) => {
+                addFutureRiskWithData(item.risk, item.prevention);
+            });
+            
+            showStatus(`${foundRisks.length}개의 위험요인이 자동으로 추가되었습니다.`, 'success');
+        }
+
+        // 향후 위험요인 추가 (데이터 포함)
+        let futureRiskCount = 0;
+        function addFutureRiskWithData(risk = '', prevention = '') {
+            futureRiskCount++;
+            const container = document.getElementById('futureRiskContainer');
+            const div = document.createElement('div');
+            div.className = 'repeatable-section';
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                <h4 style="margin-bottom: 15px; color: #667eea;">위험요인 #${futureRiskCount}</h4>
+                
+                <div class="form-group">
+                    <label>유해·위험요인</label>
+                    <textarea name="futureRisk_${futureRiskCount}" rows="2">${risk}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>예방대책</label>
+                    <textarea name="futurePrevention_${futureRiskCount}" rows="2">${prevention}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>진행률 (%)</label>
+                    <input type="number" name="futureProgress_${futureRiskCount}" min="0" max="100" placeholder="0-100">
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // 수동으로 향후 위험요인 추가
+        function addFutureRiskManually() {
+            addFutureRiskWithData('', '');
+        }
+
+        // 지원자료 데이터베이스 (검색용)
+        const supportMaterialsDatabase = [
+            { keyword: '추락', title: '추락방지 안전수칙 포스터', description: '고소작업 시 안전대 착용 및 안전난간 설치', imageUrl: 'placeholder' },
+            { keyword: '낙하', title: '낙하물 방지 안내문', description: '수직보호망 설치 및 안전모 착용', imageUrl: 'placeholder' },
+            { keyword: '전기', title: '감전사고 예방 가이드', description: '누전차단기 설치 및 접지 확인', imageUrl: 'placeholder' },
+            { keyword: '화재', title: '화재예방 체크리스트', description: '소화기 배치 및 화기작업 허가', imageUrl: 'placeholder' },
+            { keyword: '중장비', title: '중장비 안전작업 매뉴얼', description: '유도자 배치 및 접근금지 구역 설정', imageUrl: 'placeholder' },
+            { keyword: '밀폐공간', title: '밀폐공간 작업 안전수칙', description: '산소농도 측정 및 환기', imageUrl: 'placeholder' },
+            { keyword: '석면', title: '석면 해체작업 안전지침', description: '보호구 착용 및 음압설비 가동', imageUrl: 'placeholder' },
+            { keyword: '소음', title: '소음작업장 관리 가이드', description: '청력보호구 착용 및 소음 저감', imageUrl: 'placeholder' }
+        ];
+
+        // 지원자료 검색
+        function searchSupportMaterials() {
+            const keyword = document.getElementById('supportSearchKeyword').value.trim();
+            const resultsContainer = document.getElementById('supportSearchResults');
+            
+            if (!keyword) {
+                showStatus('검색 키워드를 입력하세요.', 'danger');
+                return;
+            }
+            
+            // 검색 실행
+            const results = supportMaterialsDatabase.filter(item => 
+                item.keyword.includes(keyword) || item.title.includes(keyword) || item.description.includes(keyword)
+            );
+            
+            if (results.length === 0) {
+                resultsContainer.style.display = 'block';
+                resultsContainer.innerHTML = '<p style="color: #666;">검색 결과가 없습니다.</p>';
+                return;
+            }
+            
+            // 검색 결과 표시
+            const resultHtml = results.map((item, idx) => `
+                <div style="padding: 15px; background: white; margin: 10px 0; border-radius: 8px; border: 2px solid #ddd; cursor: pointer;"
+                     onclick="selectSupportMaterial('${item.title}', '${item.description}')">
+                    <strong>${idx + 1}. ${item.title}</strong>
+                    <p style="margin: 5px 0; color: #666;">${item.description}</p>
+                    <small style="color: #999;">키워드: ${item.keyword}</small>
+                </div>
+            `).join('');
+            
+            resultsContainer.style.display = 'block';
+            resultsContainer.innerHTML = `<strong>검색 결과 (${results.length}개) - 클릭하여 선택:</strong>${resultHtml}`;
+        }
+
+        // 지원자료 선택
+        function selectSupportMaterial(title, description) {
+            supportCount++;
+            const container = document.getElementById('supportContainer');
+            const div = document.createElement('div');
+            div.className = 'repeatable-section';
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                <h4 style="margin-bottom: 15px; color: #667eea;">지원사항 #${supportCount} - ${title}</h4>
+                
+                <div class="form-group">
+                    <label>지원 내용 설명</label>
+                    <textarea name="supportDescription_${supportCount}" rows="3">${description}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>📷 지원 자료 이미지 (174×240mm - A4 크기)</label>
+                    <div class="image-upload-box" onclick="document.getElementById('supportImage_${supportCount}').click()" style="min-height: 300px;">
+                        <img id="supportImagePreview_${supportCount}" src="" style="display: none; max-height: 400px;">
+                        <div id="supportImagePlaceholder_${supportCount}">📷 클릭하여 이미지 선택<br><small>174×240mm (A4)</small><br><small>포스터, 안내문, 교육자료 등</small></div>
+                        <input type="file" id="supportImage_${supportCount}" accept="image/*" onchange="handleImageUpload(this, 'supportImagePreview_${supportCount}', 'supportImagePlaceholder_${supportCount}', 'support')">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>관련 HTML/추가 정보 (선택)</label>
+                    <textarea name="supportHtml_${supportCount}" placeholder="HTML 코드 또는 추가 정보를 입력하세요 (선택사항)" rows="3"></textarea>
+                </div>
+            `;
+            container.appendChild(div);
+            
+            // 검색 결과 숨기기
+            document.getElementById('supportSearchResults').style.display = 'none';
+            document.getElementById('supportSearchKeyword').value = '';
+            
+            showStatus(`"${title}" 지원사항이 추가되었습니다.`, 'success');
+        }
+
+        // HTML 미리보기
+        function previewHtml() {
+            const htmlCode = document.getElementById('supportHtmlCode').value.trim();
+            const previewContainer = document.getElementById('htmlPreviewContainer');
+            
+            if (!htmlCode) {
+                showStatus('HTML 코드를 입력하세요.', 'danger');
+                return;
+            }
+            
+            try {
+                previewContainer.innerHTML = htmlCode;
+                previewContainer.style.display = 'block';
+                showStatus('HTML 미리보기가 표시되었습니다.', 'success');
+            } catch (error) {
+                showStatus('HTML 코드에 오류가 있습니다.', 'danger');
+                console.error('HTML 미리보기 오류:', error);
+            }
+        }
+
+        // HTML 미리보기 초기화
+        function clearHtmlPreview() {
+            document.getElementById('supportHtmlCode').value = '';
+            document.getElementById('htmlPreviewContainer').innerHTML = '';
+            document.getElementById('htmlPreviewContainer').style.display = 'none';
+            showStatus('HTML 미리보기가 초기화되었습니다.', 'info');
+        }
+
+        // 자료조사 체크박스 변경 시
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = ['research1', 'research2', 'research3', 'research4', 'research5'];
+            checkboxes.forEach(id => {
+                const checkbox = document.getElementById(id);
+                if (checkbox) {
+                    checkbox.addEventListener('change', updateResearchResults);
+                }
+            });
+        });
+
+        // 자료조사 결과 업데이트
+        function updateResearchResults() {
+            const checkboxes = ['research1', 'research2', 'research3', 'research4', 'research5'];
+            const selected = [];
+            
+            checkboxes.forEach(id => {
+                const checkbox = document.getElementById(id);
+                if (checkbox && checkbox.checked) {
+                    selected.push(checkbox.value);
+                }
+            });
+            
+            const resultContainer = document.getElementById('researchResultContainer');
+            const resultList = document.getElementById('researchResultList');
+            
+            if (selected.length === 0) {
+                resultContainer.style.display = 'none';
+            } else {
+                resultContainer.style.display = 'block';
+                resultList.innerHTML = selected.map(item => `<li>${item}</li>`).join('');
+            }
+        }
+
+        // 상태 메시지 표시
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message alert-${type} show`;
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').classList.toggle('active', show);
+        }
+
+        // 폼 데이터 수집
+        function collectFormData() {
+            const data = {
+                managementNumber: document.getElementById('managementNumber').value,
+                currentCount: document.getElementById('currentCount').value,
+                contractCount: document.getElementById('contractCount').value,
+                siteName: document.getElementById('siteName').value,
+                constructor: document.getElementById('constructor').value,
+                jurisdiction: document.getElementById('jurisdiction').value,
+                inspectionDate: document.getElementById('inspectionDate').value,
+                client: document.getElementById('client').value,
+                institutionName: document.getElementById('institutionName').value,
+                staffName: document.getElementById('staffName').value,
+                managerName: document.getElementById('managerName').value,
+                siteManagementNumber: document.getElementById('siteManagementNumber').value,
+                projectStartNumber: document.getElementById('projectStartNumber').value,
+                startDate: document.getElementById('startDate').value,
+                completionDate: document.getElementById('completionDate').value,
+                constructionAmount: document.getElementById('constructionAmount').value,
+                managerContact: document.getElementById('managerContact').value,
+                managerEmail: document.getElementById('managerEmail').value,
+                siteAddress: document.getElementById('siteAddress').value,
+                companyName: document.getElementById('companyName').value,
+                corporateNumber: document.getElementById('corporateNumber').value,
+                businessNumber: document.getElementById('businessNumber').value,
+                licenseNumber: document.getElementById('licenseNumber').value,
+                companyContact: document.getElementById('companyContact').value,
+                companyAddress: document.getElementById('companyAddress').value,
+                contractNumber: document.getElementById('contractNumber').value,
+                progressRate: document.getElementById('progressRate').value,
+                staffContact: document.getElementById('staffContact').value,
+                staffEmail: document.getElementById('staffEmail').value,
+                accidentStatus: document.getElementById('accidentStatus').value,
+                safetyManagementCost: document.getElementById('safetyManagementCost').value,
+                siteAnalysis: document.getElementById('siteAnalysis').value,
+                constructionEquipment: document.getElementById('constructionEquipment').value,
+                dangerousEquipment: document.getElementById('dangerousEquipment').value,
+                visitDayProcess: document.getElementById('visitDayProcess').value,
+                staffSignature: document.getElementById('staffSignature').toDataURL(),
+                managerSignature: document.getElementById('managerSignature').toDataURL(),
+                includeMeasurement: document.getElementById('includeMeasurement').checked,
+                includeFutureRisk: document.getElementById('includeFutureRisk').checked,
+                includeSupport: document.getElementById('includeSupport').checked,
+                includeSupportHtml: document.getElementById('includeSupportHtml').checked,
+                timestamp: new Date().toISOString()
+            };
+
+            // 표지 이미지 데이터 추가
+            const imageFields = ['frontPhoto', 'inspectionPhoto1', 'inspectionPhoto2', 'inspectionPhoto3'];
+            imageFields.forEach(field => {
+                const preview = document.getElementById(field + 'Preview');
+                if (preview && preview.src && preview.src !== window.location.href) {
+                    data[field] = preview.src;
+                }
+            });
+
+            // 현재 위험요인 데이터 수집
+            data.currentRisks = [];
+            for (let i = 1; i <= currentRiskCount; i++) {
+                const locationEl = document.querySelector(`input[name="currentRiskLocation_${i}"]`);
+                if (locationEl && locationEl.closest('.repeatable-section')) {
+                    const photoPreview = document.getElementById(`currentRiskPhotoPreview_${i}`);
+                    const noteRadios = document.querySelectorAll(`input[name="currentRiskNote_${i}"]:checked`);
+                    
+                    data.currentRisks.push({
+                        index: i,
+                        location: locationEl.value,
+                        process: document.querySelector(`input[name="currentRiskProcess_${i}"]`).value,
+                        factor: document.querySelector(`textarea[name="currentRiskFactor_${i}"]`).value,
+                        measure: document.querySelector(`textarea[name="currentRiskMeasure_${i}"]`).value,
+                        photo: (photoPreview && photoPreview.src && photoPreview.src !== window.location.href) ? photoPreview.src : '',
+                        note: noteRadios.length > 0 ? noteRadios[0].value : ''
+                    });
+                }
+            }
+
+            // 위험성 평가 데이터 수집
+            data.riskAssessments = [];
+            for (let i = 1; i <= riskAssessmentCount; i++) {
+                const factorEl = document.querySelector(`textarea[name="riskFactor_${i}"]`);
+                if (factorEl && factorEl.closest('.repeatable-section')) {
+                    const photoPreview = document.getElementById(`riskAssessmentPhotoPreview_${i}`);
+                    const noteRadios = document.querySelectorAll(`input[name="riskAssessmentNote_${i}"]:checked`);
+                    
+                    data.riskAssessments.push({
+                        index: i,
+                        factor: factorEl.value,
+                        measure: document.querySelector(`textarea[name="riskMeasure_${i}"]`).value,
+                        frequency: document.querySelector(`input[name="riskFrequency_${i}"]`).value,
+                        intensity: document.querySelector(`input[name="riskIntensity_${i}"]`).value,
+                        photo: (photoPreview && photoPreview.src && photoPreview.src !== window.location.href) ? photoPreview.src : '',
+                        note: noteRadios.length > 0 ? noteRadios[0].value : ''
+                    });
+                }
+            }
+
+            // 지원사항 데이터 수집
+            data.supports = [];
+            for (let i = 1; i <= supportCount; i++) {
+                const descEl = document.querySelector(`textarea[name="supportDescription_${i}"]`);
+                if (descEl && descEl.closest('.repeatable-section')) {
+                    const photoPreview = document.getElementById(`supportImagePreview_${i}`);
+                    
+                    data.supports.push({
+                        index: i,
+                        description: descEl.value,
+                        html: document.querySelector(`textarea[name="supportHtml_${i}"]`).value,
+                        image: (photoPreview && photoPreview.src && photoPreview.src !== window.location.href) ? photoPreview.src : ''
+                    });
+                }
+            }
+
+            // 측정항목 데이터 수집
+            data.measurements = [];
+            for (let i = 1; i <= measurementCount; i++) {
+                const itemEl = document.querySelector(`select[name="measurementItem_${i}"]`);
+                if (itemEl && itemEl.closest('.repeatable-section')) {
+                    const photoPreview = document.getElementById(`measurementPhotoPreview_${i}`);
+                    const noteCheckboxes = document.querySelectorAll(`input[name="measurementNote_${i}"]:checked`);
+                    const notes = Array.from(noteCheckboxes).map(cb => cb.value);
+                    
+                    data.measurements.push({
+                        index: i,
+                        item: itemEl.value,
+                        result: document.querySelector(`input[name="measurementResult_${i}"]`).value,
+                        unit: document.querySelector(`input[name="measurementUnit_${i}"]`).value,
+                        standard: document.querySelector(`input[name="measurementStandard_${i}"]`).value,
+                        guidance: document.querySelector(`textarea[name="measurementGuidance_${i}"]`).value,
+                        photo: (photoPreview && photoPreview.src && photoPreview.src !== window.location.href) ? photoPreview.src : '',
+                        notes: notes
+                    });
+                }
+            }
+
+            // 향후 진행공정 위험요인 데이터 수집
+            data.scheduledProcess = document.getElementById('scheduledProcess').value;
+            data.futureRisks = [];
+            for (let i = 1; i <= futureRiskCount; i++) {
+                const riskEl = document.querySelector(`textarea[name="futureRisk_${i}"]`);
+                if (riskEl && riskEl.closest('.repeatable-section')) {
+                    data.futureRisks.push({
+                        index: i,
+                        risk: riskEl.value,
+                        prevention: document.querySelector(`textarea[name="futurePrevention_${i}"]`).value,
+                        progress: document.querySelector(`input[name="futureProgress_${i}"]`).value
+                    });
+                }
+            }
+
+            // 6-1 HTML 지원사항 데이터 수집
+            data.supportHtmlCode = document.getElementById('supportHtmlCode').value;
+            data.researchItems = [];
+            ['research1', 'research2', 'research3', 'research4', 'research5'].forEach(id => {
+                const checkbox = document.getElementById(id);
+                if (checkbox && checkbox.checked) {
+                    data.researchItems.push(checkbox.value);
+                }
+            });
+
+            return data;
+        }
+
+        // 보고서 저장
+        function saveReport() {
+            const managementNumber = document.getElementById('managementNumber').value;
+            const currentCount = document.getElementById('currentCount').value;
+
+            if (!managementNumber || !currentCount) {
+                showStatus('관리번호와 현재횟수를 입력해주세요.', 'danger');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const data = collectFormData();
+                
+                // JSONP 방식으로 저장
+                const callbackName = 'saveReportCallback_' + Date.now();
+                
+                window[callbackName] = function(result) {
+                    try {
+                        if (result.success) {
+                            showStatus('✅ 보고서가 성공적으로 저장되었습니다!', 'success');
+                        } else {
+                            showStatus('❌ 저장에 실패했습니다: ' + result.message, 'danger');
+                        }
+                    } catch (error) {
+                        console.error('저장 결과 처리 실패:', error);
+                        showStatus('❌ 저장 결과 처리에 실패했습니다.', 'danger');
+                    } finally {
+                        showLoading(false);
+                        delete window[callbackName];
+                        const script = document.getElementById('jsonp_' + callbackName);
+                        if (script) script.remove();
+                    }
+                };
+
+                // 이미지를 제외한 URL 파라미터 생성
+                const params = new URLSearchParams({
+                    action: 'saveReport',
+                    callback: callbackName,
+                    data: JSON.stringify(data)
+                });
+
+                const script = document.createElement('script');
+                script.id = 'jsonp_' + callbackName;
+                script.src = `${SCRIPT_URL}?${params.toString()}`;
+                script.onerror = function() {
+                    showStatus('❌ 서버 연결에 실패했습니다.', 'danger');
+                    showLoading(false);
+                    delete window[callbackName];
+                };
+                document.head.appendChild(script);
+
+            } catch (error) {
+                console.error('저장 실패:', error);
+                showStatus('❌ 저장에 실패했습니다: ' + error.message, 'danger');
+                showLoading(false);
+            }
+        }
+
+        // 보고서 불러오기
+        function loadReport() {
+            const managementNumber = document.getElementById('managementNumber').value;
+            const currentCount = document.getElementById('currentCount').value;
+
+            if (!managementNumber || !currentCount) {
+                showStatus('관리번호와 현재횟수를 입력해주세요.', 'danger');
+                return;
+            }
+
+            showLoading(true);
+
+            // JSONP 방식으로 데이터 불러오기
+            const callbackName = 'loadReportCallback_' + Date.now();
+            
+            window[callbackName] = function(result) {
+                try {
+                    if (result.success && result.data) {
+                        populateForm(result.data);
+                        showStatus('✅ 보고서를 불러왔습니다!', 'success');
+                    } else {
+                        showStatus('❌ 해당 보고서를 찾을 수 없습니다.', 'danger');
+                    }
+                } catch (error) {
+                    console.error('데이터 처리 실패:', error);
+                    showStatus('❌ 데이터 처리에 실패했습니다: ' + error.message, 'danger');
+                } finally {
+                    showLoading(false);
+                    // 콜백 및 스크립트 정리
+                    delete window[callbackName];
+                    const script = document.getElementById('jsonp_' + callbackName);
+                    if (script) {
+                        script.remove();
+                    }
+                }
+            };
+
+            // JSONP 스크립트 태그 생성
+            const script = document.createElement('script');
+            script.id = 'jsonp_' + callbackName;
+            script.src = `${SCRIPT_URL}?action=loadReport&managementNumber=${encodeURIComponent(managementNumber)}&currentCount=${encodeURIComponent(currentCount)}&callback=${callbackName}`;
+            script.onerror = function() {
+                showStatus('❌ 서버 연결에 실패했습니다.', 'danger');
+                showLoading(false);
+                delete window[callbackName];
+            };
+            document.head.appendChild(script);
+        }
+
+        // 폼에 데이터 채우기
+        function populateForm(data) {
+            Object.keys(data).forEach(key => {
+                const element = document.getElementById(key);
+                if (element && data[key]) {
+                    element.value = data[key];
+                }
+            });
+
+            // 표지 이미지 복원
+            const imageFields = ['frontPhoto', 'inspectionPhoto1', 'inspectionPhoto2', 'inspectionPhoto3'];
+            imageFields.forEach(field => {
+                if (data[field]) {
+                    const preview = document.getElementById(field + 'Preview');
+                    const placeholder = document.getElementById(field + 'Placeholder');
+                    if (preview && placeholder) {
+                        preview.src = data[field];
+                        preview.style.display = 'block';
+                        placeholder.style.display = 'none';
+                    }
+                }
+            });
+            
+            // 현재 위험요인 복원
+            if (data.currentRisks && data.currentRisks.length > 0) {
+                // 기존 항목 초기화
+                document.getElementById('currentRiskContainer').innerHTML = '';
+                currentRiskCount = 0;
+                
+                data.currentRisks.forEach((risk, index) => {
+                    addCurrentRisk();
+                    
+                    // 데이터 입력
+                    const idx = currentRiskCount;
+                    const locationEl = document.querySelector(`input[name="currentRiskLocation_${idx}"]`);
+                    if (locationEl) {
+                        locationEl.value = risk.location || '';
+                        document.querySelector(`input[name="currentRiskProcess_${idx}"]`).value = risk.process || '';
+                        document.querySelector(`textarea[name="currentRiskFactor_${idx}"]`).value = risk.factor || '';
+                        document.querySelector(`textarea[name="currentRiskMeasure_${idx}"]`).value = risk.measure || '';
+                        
+                        // 사진 복원
+                        if (risk.photoUrl || risk.photo) {
+                            const photoUrl = risk.photoUrl || risk.photo;
+                            const preview = document.getElementById(`currentRiskPhotoPreview_${idx}`);
+                            const placeholder = document.getElementById(`currentRiskPhotoPlaceholder_${idx}`);
+                            if (preview && placeholder) {
+                                preview.src = photoUrl;
+                                preview.style.display = 'block';
+                                placeholder.style.display = 'none';
+                            }
+                        }
+                        
+                        // 비고 라디오 버튼 복원
+                        if (risk.note) {
+                            const noteRadio = document.querySelector(`input[name="currentRiskNote_${idx}"][value="${risk.note}"]`);
+                            if (noteRadio) noteRadio.checked = true;
+                        }
+                    }
+                });
+            }
+            
+            // 위험성 평가 복원
+            if (data.riskAssessments && data.riskAssessments.length > 0) {
+                // 기존 항목 초기화
+                document.getElementById('riskAssessmentContainer').innerHTML = '';
+                riskAssessmentCount = 0;
+                
+                data.riskAssessments.forEach((assessment, index) => {
+                    addRiskAssessment();
+                    
+                    // 데이터 입력
+                    const idx = riskAssessmentCount;
+                    const factorEl = document.querySelector(`textarea[name="riskFactor_${idx}"]`);
+                    if (factorEl) {
+                        factorEl.value = assessment.factor || '';
+                        document.querySelector(`textarea[name="riskMeasure_${idx}"]`).value = assessment.measure || '';
+                        document.querySelector(`input[name="riskFrequency_${idx}"]`).value = assessment.frequency || '';
+                        document.querySelector(`input[name="riskIntensity_${idx}"]`).value = assessment.intensity || '';
+                        
+                        // 위험도 계산
+                        if (assessment.frequency && assessment.intensity) {
+                            calculateRisk(idx);
+                        }
+                        
+                        // 사진 복원
+                        if (assessment.photoUrl || assessment.photo) {
+                            const photoUrl = assessment.photoUrl || assessment.photo;
+                            const preview = document.getElementById(`riskAssessmentPhotoPreview_${idx}`);
+                            const placeholder = document.getElementById(`riskAssessmentPhotoPlaceholder_${idx}`);
+                            if (preview && placeholder) {
+                                preview.src = photoUrl;
+                                preview.style.display = 'block';
+                                placeholder.style.display = 'none';
+                            }
+                        }
+                        
+                        // 비고 라디오 버튼 복원
+                        if (assessment.note) {
+                            const noteRadio = document.querySelector(`input[name="riskAssessmentNote_${idx}"][value="${assessment.note}"]`);
+                            if (noteRadio) noteRadio.checked = true;
+                        }
+                    }
+                });
+            }
+            
+            // 지원사항 복원
+            if (data.supports && data.supports.length > 0) {
+                // 기존 항목 초기화
+                document.getElementById('supportContainer').innerHTML = '';
+                supportCount = 0;
+                
+                data.supports.forEach((support, index) => {
+                    addSupport();
+                    
+                    // 데이터 입력
+                    const idx = supportCount;
+                    const descEl = document.querySelector(`textarea[name="supportDescription_${idx}"]`);
+                    if (descEl) {
+                        descEl.value = support.description || '';
+                        document.querySelector(`textarea[name="supportHtml_${idx}"]`).value = support.html || '';
+                        
+                        // 이미지 복원
+                        if (support.imageUrl || support.image) {
+                            const imageUrl = support.imageUrl || support.image;
+                            const preview = document.getElementById(`supportImagePreview_${idx}`);
+                            const placeholder = document.getElementById(`supportImagePlaceholder_${idx}`);
+                            if (preview && placeholder) {
+                                preview.src = imageUrl;
+                                preview.style.display = 'block';
+                                placeholder.style.display = 'none';
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // PDF 생성
+        function generatePDF() {
+            const managementNumber = document.getElementById('managementNumber').value;
+            const currentCount = document.getElementById('currentCount').value;
+
+            if (!managementNumber || !currentCount) {
+                showStatus('관리번호와 현재횟수를 입력해주세요.', 'danger');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const data = collectFormData();
+                
+                const callbackName = 'generatePDFCallback_' + Date.now();
+                
+                window[callbackName] = function(result) {
+                    try {
+                        if (result.success) {
+                            showStatus('✅ PDF가 생성되었습니다! Google Drive를 확인하세요.', 'success');
+                            if (result.pdfUrl) {
+                                console.log('PDF URL:', result.pdfUrl);
+                            }
+                        } else {
+                            showStatus('❌ PDF 생성에 실패했습니다: ' + result.message, 'danger');
+                        }
+                    } catch (error) {
+                        console.error('PDF 생성 결과 처리 실패:', error);
+                        showStatus('❌ PDF 생성 결과 처리에 실패했습니다.', 'danger');
+                    } finally {
+                        showLoading(false);
+                        delete window[callbackName];
+                        const script = document.getElementById('jsonp_' + callbackName);
+                        if (script) script.remove();
+                    }
+                };
+
+                const params = new URLSearchParams({
+                    action: 'generatePDF',
+                    callback: callbackName,
+                    data: JSON.stringify(data)
+                });
+
+                const script = document.createElement('script');
+                script.id = 'jsonp_' + callbackName;
+                script.src = `${SCRIPT_URL}?${params.toString()}`;
+                script.onerror = function() {
+                    showStatus('❌ 서버 연결에 실패했습니다.', 'danger');
+                    showLoading(false);
+                    delete window[callbackName];
+                };
+                document.head.appendChild(script);
+
+            } catch (error) {
+                console.error('PDF 생성 실패:', error);
+                showStatus('❌ PDF 생성에 실패했습니다: ' + error.message, 'danger');
+                showLoading(false);
+            }
+        }
+
+        // 새 보고서
+        function newReport() {
+            if (confirm('현재 작성 중인 내용이 모두 삭제됩니다. 계속하시겠습니까?')) {
+                location.reload();
+            }
+        }
+
+        // 초기화
+        function resetForm() {
+            if (confirm('모든 입력 내용을 초기화하시겠습니까?')) {
+                document.querySelectorAll('input, textarea, select').forEach(el => {
+                    if (el.type !== 'file') {
+                        el.value = '';
+                    }
+                });
+                
+                document.querySelectorAll('[id$="Preview"]').forEach(img => {
+                    img.style.display = 'none';
+                    img.src = '';
+                });
+                document.querySelectorAll('[id$="Placeholder"]').forEach(placeholder => {
+                    placeholder.style.display = 'block';
+                });
+
+                clearSignature('staffSignature');
+                clearSignature('managerSignature');
+
+                document.getElementById('currentRiskContainer').innerHTML = '';
+                document.getElementById('riskAssessmentContainer').innerHTML = '';
+                
+                currentRiskCount = 0;
+                riskAssessmentCount = 0;
+            }
+        }
+
+        // 페이지 로드 시 초기화
+        window.addEventListener('DOMContentLoaded', () => {
+            initSignatureCanvas('staffSignature');
+            initSignatureCanvas('managerSignature');
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('inspectionDate').value = today;
+        });
+    </script>
+</body>
+</html>
